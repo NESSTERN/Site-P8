@@ -3,6 +3,9 @@ SHELL := /bin/bash
 
 DATE := $(shell date '+%d/%m/%Y')
 
+BEFORE := layouts/before.html
+AFTER  := layouts/after.html
+
 ORDRE := about jeux autres_créations liens
 
 PAGES   := $(wildcard pages/*.html)
@@ -14,7 +17,7 @@ SORTIES += index.html
 menu = for nom in $(NOMS); do titre=$${nom//_/ }; echo "<li> <a href=\"$(1)$${nom}_final.html\"> $${titre^^} </a> </li>"; done
 
 define construire
-@html=$$(bash scripts/page.sh "$<") || exit 1; \
+@html=$$(cat $(BEFORE) "$<" $(AFTER)) || exit 1; \
 nav=$$($(call menu,$(1))); \
 html=$${html//'###NAV###'/"$$nav"}; \
 html=$${html//'###DATE###'/"$(DATE)"}; \
@@ -24,16 +27,15 @@ endef
 
 all: $(SORTIES)
 
-index.html: pages/index.html FORCE
+index.html: pages/index.html $(BEFORE) $(AFTER) FORCE
 	$(call construire,final_pages/,html=$${html//'../'/};)
 
-final_pages/%_final.html: pages/%.html FORCE | final_pages
+final_pages/%_final.html: pages/%.html $(BEFORE) $(AFTER) FORCE | final_pages
 	$(call construire,,)
 
 final_pages:
 	mkdir -p $@
 
-# Force la reconstruction, pour que la date et le menu soient à jour
 FORCE:
 
 clean:
